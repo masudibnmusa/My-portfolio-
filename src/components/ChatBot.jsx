@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChatCircleDots, PaperPlaneRight, X } from '@phosphor-icons/react'
 import { easeOut } from '../motion'
+import { maxMessages, maxUserLength } from '../chatLimits'
 
 const GREETING = "Hi, I'm Masud's assistant. Ask me about his projects, his stack or his background."
 const bubbleIn = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.4, ease: easeOut } }
@@ -57,11 +58,13 @@ export default function ChatBot() {
     setLoading(true)
 
     try {
+      const history = messages.filter((message, i) =>
+        message.role === 'model' || (message.role === 'user' && messages[i + 1]?.role === 'model')
+      ).slice(-(maxMessages - 1))
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        // Error bubbles are UI-only; never send them to the model
-        body: JSON.stringify({ messages: next.filter((m) => m.role !== 'error') }),
+        body: JSON.stringify({ messages: [...history, next.at(-1)] }),
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Server error')
@@ -108,7 +111,7 @@ export default function ChatBot() {
 
             <form onSubmit={send} className="p-3 border-t border-line flex gap-2">
               <input ref={inputRef} type="text" value={input} onChange={(e) => setInput(e.target.value)} aria-label="Your message"
-                placeholder="Ask about a project" required
+                placeholder="Ask about a project" maxLength={maxUserLength} required
                 className="flex-1 min-w-0 px-3 py-2 body-6 bg-surface border border-line rounded-lg text-ink placeholder:text-muted focus-visible:border-accent" />
               <button type="submit" aria-label="Send message" disabled={loading}
                 className="w-11 h-11 grid place-items-center rounded-lg bg-ink text-on-ink transition-transform duration-500 ease-base active:scale-[0.98] disabled:opacity-50">

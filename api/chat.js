@@ -1,4 +1,5 @@
 import { isIP } from 'node:net';
+import { maxMessages, maxReplyLength, maxUserLength } from '../src/chatLimits.js';
 
 const windowMs = 60_000;
 const requestsPerClient = 12;
@@ -13,10 +14,15 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { messages } = req.body;
-
-  if (!messages || !Array.isArray(messages)) {
-    return res.status(400).json({ error: 'Messages array is required' });
+  const messages = req.body?.messages;
+  if (!Array.isArray(messages) || messages.length === 0 || messages.length > maxMessages || messages.length % 2 === 0 ||
+      !messages.every((message, index) => {
+        const userTurn = index % 2 === 0;
+        return message?.role === (userTurn ? 'user' : 'model') &&
+          typeof message.content === 'string' && message.content.trim().length > 0 &&
+          message.content.length <= (userTurn ? maxUserLength : maxReplyLength);
+      })) {
+    return res.status(400).json({ error: 'Invalid chat messages' });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
@@ -59,7 +65,7 @@ export default async function handler(req, res) {
   `;
 
   const formattedContents = messages.map(msg => ({
-    role: msg.role === 'user' ? 'user' : 'model',
+    role: msg.role,
     parts: [{ text: msg.content }]
   }));
 
@@ -90,7 +96,7 @@ export default async function handler(req, res) {
     }
 
     const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || "I'm having trouble processing that right now.";
-    return res.status(200).json({ reply: replyText });
+    return res.status(200).json({ reply: replyText.slice(0, maxReplyLength) });
 
   } catch (err) {
     console.error('Server Handler Error:', err);
