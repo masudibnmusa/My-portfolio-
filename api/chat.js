@@ -71,18 +71,17 @@ export default async function handler(req, res) {
 
   try {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
       {
         method: 'POST',
         signal: AbortSignal.timeout(10_000),
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
           system_instruction: {
             parts: [{ text: systemInstruction }]
           },
           contents: formattedContents,
           generationConfig: {
-            temperature: 0.5,
             maxOutputTokens: 250
           }
         })
