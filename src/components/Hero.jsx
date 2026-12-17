@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { animate, motion, useMotionValue, useScroll, useTransform } from 'motion/react'
+import { animate, motion, useMotionValue, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { EnvelopeSimple, GithubLogo, MapPin } from '@phosphor-icons/react'
 import { EMAIL, GITHUB } from '../data'
 import { easeOut, spring } from '../motion'
@@ -34,6 +34,7 @@ function CountUp({ to, delay = 0 }) {
 
 export default function Hero() {
   const ref = useRef(null)
+  const reducedMotion = useReducedMotion()
   // Photo drifts up a little slower than the page as the hero scrolls away
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const photoY = useTransform(scrollYProgress, [0, 1], [0, 80])
@@ -70,10 +71,10 @@ export default function Hero() {
           </motion.p>
         </div>
 
-        <motion.div style={{ y: photoY }} className="w-full max-w-sm mx-auto md:mx-0 md:order-first md:w-96 lg:w-md">
+        <motion.div style={{ y: reducedMotion ? 0 : photoY }} className="w-full max-w-sm mx-auto md:mx-0 md:order-first md:w-96 lg:w-md">
           {/* Wipes open from the bottom while the photo settles from a slight zoom; the cut edge at the waist fades out */}
           <motion.div className="[mask-image:linear-gradient(to_bottom,#000_80%,transparent)]"
-            initial={{ clipPath: 'inset(100% 0% 0% 0%)' }} animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+            initial={reducedMotion ? false : { clipPath: 'inset(100% 0% 0% 0%)' }} animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
             transition={{ duration: 1.1, ease: easeOut, delay: 0.2 }}>
             <motion.img src="/profile-cutout.webp" alt="Portrait of Masud Ibn Musa" width="900" height="1301" fetchPriority="high"
               className="w-full h-auto origin-bottom"
