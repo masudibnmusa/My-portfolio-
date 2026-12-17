@@ -74,6 +74,7 @@ export default async function handler(req, res) {
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
       {
         method: 'POST',
+        signal: AbortSignal.timeout(10_000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           system_instruction: {
@@ -99,6 +100,9 @@ export default async function handler(req, res) {
     return res.status(200).json({ reply: replyText.slice(0, maxReplyLength) });
 
   } catch (err) {
+    if (err.name === 'TimeoutError') {
+      return res.status(504).json({ error: 'Chat reply timed out. Try again.' });
+    }
     console.error('Server Handler Error:', err);
     return res.status(500).json({ error: 'Internal server error' });
   }

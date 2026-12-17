@@ -63,15 +63,25 @@ export default function ChatBot() {
       ).slice(-(maxMessages - 1))
       const response = await fetch('/api/chat', {
         method: 'POST',
+        signal: AbortSignal.timeout(15_000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: [...history, next.at(-1)] }),
       })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.error || 'Server error')
-      setMessages((m) => [...m, { role: 'model', content: data.reply }])
+      if (response.status === 429 || response.status === 504) {
+        const content = response.status === 429 ? 'Too many requests. Try again in a minute.' : 'The reply timed out. Try sending your message again.'
+        setMessages((m) => [...m, { role: 'error', content }])
+        return
+      }
+      if (!response.ok) throw new Error('Server error')
+      const { reply } = await response.json()
+      if (typeof reply !== 'string' || !reply.trim()) throw new Error('Empty chat reply')
+      setMessages((m) => [...m, { role: 'model', content: reply }])
     } catch (err) {
       console.error('Chat error:', err)
-      setMessages((m) => [...m, { role: 'error', content: 'No reply came back. Check your connection and send the message again.' }])
+      const content = err.name === 'TimeoutError'
+        ? 'The reply timed out. Try sending your message again.'
+        : 'No reply came back. Check your connection and send the message again.'
+      setMessages((m) => [...m, { role: 'error', content }])
     } finally {
       setLoading(false)
     }
