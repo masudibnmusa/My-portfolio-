@@ -1,4 +1,13 @@
-// api/chat.js
+import { isIP } from 'node:net';
+
+const windowMs = 60_000;
+const requestsPerClient = 12;
+const requestsPerInstance = 120;
+// shortcut: counters are per instance, use the Vercel firewall for a shared limit.
+const clientRequests = new Map();
+let windowEnds = 0;
+let totalRequests = 0;
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -14,6 +23,22 @@ export default async function handler(req, res) {
   if (!apiKey) {
     return res.status(500).json({ error: 'GEMINI_API_KEY is not configured on Vercel' });
   }
+
+  const now = Date.now();
+  if (now >= windowEnds) {
+    clientRequests.clear();
+    totalRequests = 0;
+    windowEnds = now + windowMs;
+  }
+  const ip = process.env.VERCEL ? req.headers?.['x-vercel-forwarded-for'] : req.socket?.remoteAddress;
+  const client = typeof ip === 'string' && isIP(ip) ? ip : 'unknown';
+  const count = clientRequests.get(client) ?? 0;
+  if (count >= requestsPerClient || totalRequests >= requestsPerInstance) {
+    res.setHeader('Retry-After', String(Math.ceil((windowEnds - now) / 1000)));
+    return res.status(429).json({ error: 'Too many chat requests. Try again in a minute.' });
+  }
+  clientRequests.set(client, count + 1);
+  totalRequests += 1;
 
   const systemInstruction = `
     You are an AI assistant representing Masud Ibn Musa on his personal portfolio website.
