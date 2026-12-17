@@ -12,7 +12,7 @@ export const socials = [
 
 export const navLinks = [
   { label: 'About', href: '#about' },
-  { label: 'Work', href: '#work' },
+  { label: 'Work', href: '#projects' },
   { label: 'Stack', href: '#stack' },
   { label: 'FAQ', href: '#faq' },
   { label: 'Contact', href: '#contact' },

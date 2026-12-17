@@ -27,3 +27,5 @@ npm run build      # production build into dist/
 ```
 
 On Vercel: Framework Preset **Vite**, and set `GEMINI_API_KEY` in Environment Variables.
+
+For a public deployment, add a [Vercel firewall rate limit](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) for `POST /api/chat` keyed by source IP. Start with 12 requests per minute per IP and set a Gemini quota appropriate for the project. The app also limits requests per function instance, which protects individual instances while the firewall and provider quota cover the deployment.

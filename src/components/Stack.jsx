@@ -15,7 +15,7 @@ const chip = {
 
 export default function Stack() {
   return (
-    <Section id="stack" title="Tools I work with" intro="Grouped by where I use them. Python is the one I reach for first.">
+    <Section id="stack" alias="skills" title="Tools I work with" intro="Grouped by where I use them. Python is the one I reach for first.">
       {/* Groups rise in turn; inside each, the logos pop in one after another */}
       <motion.div {...stagger(0.1)} className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {stack.map((g) => (
