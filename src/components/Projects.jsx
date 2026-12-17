@@ -22,7 +22,7 @@ const arrowClass = 'text-muted transition-transform duration-500 ease-base group
 
 export function CaseStudies() {
   return (
-    <Section id="work" title="Selected AI work" intro="LLM pipelines, agents and the tooling around them. Each card opens the source on GitHub.">
+    <Section id="projects" alias="work" title="Selected AI work" intro="LLM pipelines, agents and the tooling around them. Each card opens the source on GitHub.">
       <motion.ul {...stagger(0.08)} className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {caseStudies.map((p, i) => (
           <motion.li key={p.title} variants={rise}>
@@ -50,7 +50,7 @@ export function FullStackProjects() {
   const [hovered, setHovered] = useState(null)
 
   return (
-    <Section id="projects" title="More projects" intro="Full stack, database and IoT work from university and side projects." surface>
+    <Section id="fullstack" title="More projects" intro="Full stack, database and IoT work from university and side projects." surface>
       <motion.ul {...stagger(0.04)} onMouseLeave={() => setHovered(null)}
         className="rounded-2xl border border-line bg-raised divide-y divide-line overflow-hidden">
         {fullStackProjects.map((p, i) => (
