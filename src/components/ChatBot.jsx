@@ -38,14 +38,20 @@ export default function ChatBot() {
   const [loading, setLoading] = useState(false)
   const listRef = useRef(null)
   const inputRef = useRef(null)
+  const launcherRef = useRef(null)
 
   useEffect(() => {
-    if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight
-  }, [messages, loading])
+    if (open && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight
+  }, [open, messages, loading])
 
   useEffect(() => {
     if (open) inputRef.current?.focus()
   }, [open])
+
+  function closeChat() {
+    setOpen(false)
+    launcherRef.current?.focus()
+  }
 
   async function send(e) {
     e.preventDefault()
@@ -90,8 +96,14 @@ export default function ChatBot() {
   const Icon = open ? X : ChatCircleDots
 
   return (
-    <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40">
-      <button onClick={() => setOpen((o) => !o)} aria-label={open ? 'Close chat assistant' : 'Open chat assistant'}
+    <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40"
+      onKeyDown={(event) => {
+        if (open && event.key === 'Escape') {
+          event.stopPropagation()
+          closeChat()
+        }
+      }}>
+      <button ref={launcherRef} onClick={open ? closeChat : () => setOpen(true)} aria-label={open ? 'Close chat assistant' : 'Open chat assistant'}
         aria-expanded={open} aria-controls="chat-window"
         className="w-12 h-12 grid place-items-center rounded-full bg-ink text-on-ink shadow-lg transition-transform duration-500 ease-base hover:-translate-y-0.5 active:scale-[0.98]">
         <Icon size={22} weight="bold" aria-hidden="true" />
@@ -108,7 +120,7 @@ export default function ChatBot() {
                 <h2 className="title-4 text-ink">Masud's assistant</h2>
                 <p className="caption-5 text-muted">Answers from his portfolio, powered by AI</p>
               </div>
-              <button onClick={() => setOpen(false)} aria-label="Close chat" className="w-11 h-11 -mr-2 grid place-items-center rounded-full text-muted hover:text-ink hover:bg-surface">
+              <button onClick={closeChat} aria-label="Close chat" className="w-11 h-11 -mr-2 grid place-items-center rounded-full text-muted hover:text-ink hover:bg-surface">
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
