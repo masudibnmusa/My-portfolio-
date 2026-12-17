@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, Copy, EnvelopeSimple, GithubLogo, InstagramLogo, LinkedinLogo } from '@phosphor-icons/react'
 import { EMAIL, socials } from '../data'
@@ -9,9 +9,13 @@ const icons = { GitHub: GithubLogo, LinkedIn: LinkedinLogo, Instagram: Instagram
 
 function CopyEmail() {
   const [state, setState] = useState('idle')
+  const resetTimer = useRef(null)
+  useEffect(() => () => clearTimeout(resetTimer.current), [])
+
   async function copy() {
     try { await navigator.clipboard.writeText(EMAIL); setState('copied') } catch { setState('failed') }
-    setTimeout(() => setState('idle'), 2500)
+    clearTimeout(resetTimer.current)
+    resetTimer.current = setTimeout(() => setState('idle'), 2500)
   }
   return (
     <div className="flex flex-wrap items-center gap-3 mt-6">
